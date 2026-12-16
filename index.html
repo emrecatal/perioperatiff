@@ -1,0 +1,300 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>preopeatif</title>
+<meta name="claude:search" content="Hemşirelik öğrencileri için kısa bir tarayıcı oyunu. Ameliyat öncesi hastayı karşılayıp bilgi formunu klavyeden doldurur, sonra hastanın kaygısını azaltacak cümleleri seçersiniz. Üstte hastanın ruh hali barı vardır. Hemşire gözünden, 2D çizimli ders ödevi oyunu.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Caveat:wght@500;700&display=swap">
+<style>
+:root{--bg:#e6f0ef;--ink:#17323a;--teal:#1f7a80;--teal2:#16595e;--paper:#fffdf4;--rule:#bcd3d6;--mut:#587277;--ok:#2e9e5b;--bad:#d4443b;--wall:#cfe5e3;--floor:#b4cfcc;--card:#ffffff;color-scheme:light}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{max-width:720px;margin:0 auto;padding-block:12px 28px;display:flex;flex-direction:column;gap:12px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:12px;min-height:62px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header h1{font-size:1rem;margin:0;font-weight:800;flex:1;min-width:0}
+#prog{font-size:.85rem;color:var(--mut);font-weight:600}
+#bw{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+#bw[hidden]{display:none}
+#mface{width:44px;height:44px;flex:none}
+.bt{flex:1;min-width:0}
+.bt small{display:block;font-size:.75rem;color:var(--mut);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.bar{height:16px;background:#dbe6e5;border-radius:99px;overflow:hidden}
+#bfill{display:block;height:100%;width:55%;border-radius:99px;transition:width .6s,background .6s}
+#bpct{font-weight:800;width:3ch;text-align:right;font-variant-numeric:tabular-nums}
+#scw{background:var(--card);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+#sc{display:block;width:100%;height:auto}
+#bubble{min-height:3.6em;margin:0;padding:12px 16px;background:#f3faf9;border-top:1px solid var(--rule);font-size:1.05rem}
+#bubble::before{content:"Hasta: ";font-weight:800;color:var(--teal)}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:16px}
+#nb{background:var(--paper);background-image:repeating-linear-gradient(transparent 0 35px,var(--rule) 35px 36px);border-left:6px double #d9a3a3;font-family:Caveat,cursive;font-size:1.45rem;padding:6px 14px 10px 18px;border-radius:12px;border-top:1px solid var(--rule);border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+#nb h2{font-size:1.5rem;margin:0;line-height:36px;color:var(--teal2)}
+.row{display:flex;align-items:baseline;gap:10px;line-height:36px;min-height:36px;opacity:.45}
+.row.cur,.row.done{opacity:1}
+.row label{flex:none;width:9.5em;color:var(--mut)}
+.row input{flex:1;min-width:0;font:inherit;border:0;border-bottom:2px dashed transparent;background:transparent;color:#16335a;padding:0;outline:0;line-height:34px}
+.row.cur input{border-bottom-color:var(--teal);background:#fff7c7}
+.row .ck{width:1.2em;color:var(--ok);font-weight:700}
+.row.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;font-family:Nunito,sans-serif;font-size:.95rem}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--teal);color:#fff}
+button:hover{background:var(--teal2)}
+button.alt{background:#e3eeee;color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+#msg{color:var(--bad);font-size:.9rem;font-weight:600}
+.opt{display:block;width:100%;text-align:left;background:#f1f8f7;color:var(--ink);border:2px solid var(--rule);margin-top:10px;padding:12px 14px;font-weight:600}
+.opt:hover{background:#e2f1ef}
+.opt.good{border-color:var(--ok);background:#e3f5e9}
+.opt.badc{border-color:var(--bad);background:#fbe8e6}
+#fb{margin-top:12px;padding:12px 14px;border-radius:10px;background:#f6f4ea;font-size:.95rem}
+.k{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:800}
+#intro p{margin:.4em 0}
+#res h2{margin:.2em 0}
+/* scene */
+#pt{transform:translateX(-120%);transition:transform 2.4s cubic-bezier(.3,.7,.3,1)}
+#pt.in{transform:none}
+.breath{animation:br 3.2s ease-in-out infinite;transform-origin:230px 140px}
+@keyframes br{50%{transform:translateY(-2px) scale(1.008)}}
+.blink{animation:bl 4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bl{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+#mo{opacity:0;transform-box:fill-box;transform-origin:center}
+.talk #mo{opacity:1;animation:tk .26s infinite alternate}
+@keyframes tk{from{transform:scaleY(.3)}to{transform:scaleY(1.6)}}
+.ecg{stroke-dasharray:140;animation:ec 2.2s linear infinite}
+@keyframes ec{from{stroke-dashoffset:140}to{stroke-dashoffset:-140}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:480px){.row label{width:6.6em;font-size:1.2rem}#nb{font-size:1.25rem}}
+</style>
+<div id="app">
+<header>
+<h1>Hasta karşılama</h1><span id="prog"></span>
+<div id="bw" hidden>
+<svg id="mface" viewBox="0 0 44 44"><circle id="mc" cx="22" cy="22" r="20" stroke="#17323a" stroke-width="2"/><circle cx="15" cy="18" r="2.2" fill="#17323a"/><circle cx="29" cy="18" r="2.2" fill="#17323a"/><path id="mm" fill="none" stroke="#17323a" stroke-width="2.4" stroke-linecap="round"/></svg>
+<div class="bt"><small>Hastanın ruh hali</small><div class="bar"><i id="bfill"></i></div></div><span id="bpct"></span>
+</div>
+</header>
+
+<div class="panel" id="intro">
+<div class="k">Ameliyat öncesi hazırlık</div>
+<h2 style="margin:.2em 0">Hemşire gözünden hasta karşılama</h2>
+<p>Hasta ameliyathaneye getirilip yatırılacak. İki görevin var:</p>
+<p><b>1.</b> Hastayı dinle ve söylediği bilgileri not defterine klavyeden yaz. Doğru yazınca bir sonraki bilgiye otomatik geçilir.</p>
+<p><b>2.</b> Hastanın kaygısını azaltmak için 5 kez doğru cümleyi seç. Üstteki bar hastanın ruh halini gösterir.</p>
+<p style="margin-top:14px"><button id="go">Başla</button></p>
+</div>
+
+<div id="scw" hidden>
+<svg id="sc" viewBox="0 0 400 230" role="img" aria-label="Sedyede yatan hasta">
+<rect width="400" height="230" fill="#cfe5e3"/><rect y="176" width="400" height="54" fill="#b4cfcc"/>
+<rect x="296" y="26" width="86" height="58" rx="6" fill="#16323a"/>
+<polyline class="ecg" points="304,56 322,56 328,42 334,70 340,56 372,56" fill="none" stroke="#5ee08a" stroke-width="2.4"/>
+<path d="M60 0v18M60 18l-22 14h44z" stroke="#9db8b8" stroke-width="3" fill="#e9f3f2"/>
+<g id="pt">
+<rect x="64" y="160" width="280" height="12" rx="5" fill="#e8eeee" stroke="#8aa5a8"/>
+<path d="M90 172v18M320 172v18" stroke="#6d8a8e" stroke-width="5"/>
+<circle cx="90" cy="196" r="9" fill="#44585c"/><circle cx="320" cy="196" r="9" fill="#44585c"/>
+<rect x="72" y="140" width="62" height="22" rx="9" fill="#fff"/>
+<g class="breath">
+<rect x="132" y="116" width="205" height="46" rx="16" fill="#7dbfc4"/>
+<path d="M200 118v42M270 118v42" stroke="#5aa3a9" stroke-width="2"/>
+</g>
+<ellipse cx="110" cy="124" rx="29" ry="27" fill="#f2c6a0"/>
+<path d="M82 118c2-24 54-24 56 0c-10-10-44-10-56 0z" fill="#8a8f98"/>
+<g class="blink"><circle cx="100" cy="122" r="2.6" fill="#2a1d14"/><circle cx="120" cy="122" r="2.6" fill="#2a1d14"/></g>
+<line id="bl" stroke="#5a4636" stroke-width="2" stroke-linecap="round"/><line id="br" stroke="#5a4636" stroke-width="2" stroke-linecap="round"/>
+<circle cx="93" cy="132" r="4" fill="#f0a08a" opacity=".5"/><circle cx="127" cy="132" r="4" fill="#f0a08a" opacity=".5"/>
+<path id="mouth" fill="none" stroke="#7a2e2e" stroke-width="2.2" stroke-linecap="round"/>
+<ellipse id="mo" cx="110" cy="136" rx="5" ry="3" fill="#7a2e2e"/>
+<path id="sw" d="M134 108q4 7 0 10q-4-3 0-10z" fill="#6fb7e6" opacity="0"/>
+</g>
+</svg>
+<p id="bubble"></p>
+</div>
+
+<div class="panel" id="nb" hidden>
+<h2>Hasta bilgi formu</h2>
+<div id="rows"></div>
+<div class="tools">
+<button class="alt" id="rep" type="button">Tekrar dinle</button>
+<button class="alt" id="snd" type="button">Ses: açık</button>
+<span id="msg" role="status"></span>
+</div>
+</div>
+
+<div class="panel" id="emo" hidden>
+<div class="k" id="rn"></div>
+<p style="margin:.3em 0 0;font-weight:700">Hastaya ne söylersin?</p>
+<div id="opts"></div>
+<div id="fb" hidden></div>
+<p style="margin:12px 0 0" id="nx"></p>
+<div class="tools"><button class="alt" id="rep2" type="button">Tekrar dinle</button></div>
+</div>
+
+<div class="panel" id="res" hidden></div>
+<div id="io" hidden></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const TR={'ı':'i','ğ':'g','ü':'u','ş':'s','ö':'o','ç':'c'};
+const fold=s=>s.replace(/İ/g,'i').toLowerCase().replace(/\u0307/g,'').replace(/[ığüşöç]/g,c=>TR[c]).replace(/:/g,'.').replace(/\s+/g,'');
+const F=[
+{l:'Ad soyad',a:['fatmademir'],say:'Adım Fatma Demir.'},
+{l:'Yaş',a:['54'],say:'Elli dört yaşındayım.'},
+{l:'Kilo (kg)',a:['68'],say:'Altmış sekiz kiloyum.'},
+{l:'Kan grubu',h:'örn. 0+',a:['a+','arh+','arh(+)'],say:'Kan grubum A Rh pozitif.'},
+{l:'Alerji',a:['penisilin','penisiline'],say:'Penisiline alerjim var, daha önce kızarıklık yapmıştı.'},
+{l:'Son yemek',h:'ss.dd',a:['22.00','2200'],say:'Dün gece saat yirmi iki sıfır sıfırda son yemeğimi yedim.'}];
+const S=[{c:'Merhaba kızım. Bu hastanelerin içi hep böyle soğuk mu oluyor?'},{c:'Neyse, sizi karşımda görünce biraz rahatladım.'},{f:0},
+{c:'Torunum bugün sınava giriyor, bir de onu düşünüyorum.'},{f:1},{f:2},
+{c:'Evde kedimi komşuya emanet ettim, umarım mama vermeyi unutmaz.'},{f:3},{f:4},
+{c:'Aman, çok şey yazdırdım size, kusura bakmayın.'},{f:5}];
+const R=[
+{p:'Çok korkuyorum. Ya uyanamazsam?',g:'Korkmanız çok doğal. Anestezi ekibi ameliyat boyunca sizi yakından izleyecek, biz de yanınızdayız.',b:'Aman, bu ameliyatı herkes oluyor, abartmayın.',fg:'Duyguyu kabul etmek ve güven vermek hastanın kaygısını azaltır.',fb:'Duyguyu küçümsemek hastanın kendini anlaşılmamış hissetmesine yol açar.'},
+{p:'Ameliyattan sonra canım çok yanar mı?',g:'Ağrınızı düzenli olarak soracağız ve ilaçla kontrol edeceğiz. Ağrınız olursa hemen söylemeniz yeterli.',b:'Biraz çekersiniz ama katlanırsınız.',fg:'Doğru bilgi ve ağrı yönetimi planı hastaya kontrol hissi verir.',fb:'Belirsiz ve korkutucu bir cevap kaygıyı artırır.'},
+{p:'Ameliyathanede neler olacak? Bilmediğim için endişeleniyorum.',g:'Size adım adım anlatacağım: önce monitörleri bağlayacağız, sonra anestezi ekibi sizinle ilgilenecek.',b:'Sorular sormayın, doktor her şeyi biliyor.',fg:'Süreci anlatmak bilinmezliği azaltır ve güveni artırır.',fb:'Soruyu geçiştirmek hastanın güvenini zedeler.'},
+{p:'Ailem dışarıda bekliyor. Onlardan haber alabilecek miyim?',g:'Ameliyat bitince ailenize bilgi verilecek. Uyandığınızda da sizi görebilecekler.',b:'Şu an bunu düşünmeyin, işimize bakalım.',fg:'Sosyal desteğin sürdüğünü bilmek hastayı rahatlatır.',fb:'Hastanın önem verdiği konuyu geçiştirmek kaygıyı büyütür.'},
+{p:'Elim titriyor. Elimi tutar mısınız?',g:'Tabii, buradayım. Birlikte derin nefes alalım, ben yanınızda olacağım.',b:'Vaktim yok, başka hastalarım da var.',fg:'Varlığınız ve dokunsal destek, güçlü bir terapötik iletişim yöntemidir.',fb:'İlgisizlik hastanın yalnız ve çaresiz hissetmesine neden olur.'}];
+
+let tok=0,cur=null,speakOn=true,i=0,fi=-1,v=55,r=0;
+function speak(t){if(!speakOn||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function say(t,done){const my=++tok;cur={t,done};const b=$('#bubble');let n=0;$('#sc').classList.add('talk');speak(t);
+(function w(){if(my!==tok)return;b.lastChild&&b.removeChild(b.lastChild);b.append(document.createTextNode(t.slice(0,++n)));
+if(n<t.length)setTimeout(w,32);else{$('#sc').classList.remove('talk');if(done)setTimeout(()=>{if(my===tok)done()},900)}})()}
+function mouthD(x,y,w,k){return `M${x-w} ${y}Q${x} ${y+k} ${x+w} ${y}`}
+function setMood(m){const c=(m-50)/50,w=Math.max(0,Math.min(1,(50-m)/50));
+$('#mouth').setAttribute('d',mouthD(110,138,10,c*10+1));$('#mo').setAttribute('cy',138-(c<0?1:0));
+const L=$('#bl'),B=$('#br');L.setAttribute('x1',93);L.setAttribute('y1',112+w*0);L.setAttribute('x2',106);L.setAttribute('y2',112-w*5+1);
+B.setAttribute('x1',127);B.setAttribute('y1',112);B.setAttribute('x2',114);B.setAttribute('y2',112-w*5+1);
+$('#sw').style.opacity=m<40?1:0}
+function setV(n){v=Math.max(0,Math.min(100,n));const h=Math.round(v*1.2),col=`hsl(${h} 65% 42%)`;
+$('#bfill').style.width=v+'%';$('#bfill').style.background=col;$('#bpct').textContent=v;
+$('#mc').setAttribute('fill',`hsl(${h} 75% 78%)`);const c=(v-50)/50;$('#mm').setAttribute('d',mouthD(22,29,7,c*8+1));setMood(v)}
+function buildRows(){$('#rows').innerHTML=F.map((f,k)=>`<div class="row" id="r${k}"><span class="ck"></span><label for="i${k}">${f.l}${f.h?` <small>(${f.h})</small>`:''}</label><input id="i${k}" disabled autocomplete="off" autocapitalize="off" spellcheck="false"></div>`).join('');
+F.forEach((f,k)=>{const el=$('#i'+k);el.addEventListener('input',()=>chk(k,false));el.addEventListener('keydown',e=>{if(e.key==='Enter')chk(k,true)})})}
+function chk(k,force){if(k!==fi)return;const el=$('#i'+k),x=fold(el.value),A=F[k].a;
+if(A.includes(x)){fi=-1;el.disabled=true;const row=$('#r'+k);row.classList.remove('cur');row.classList.add('done');row.firstChild.textContent='✓';$('#msg').textContent='';setTimeout(next,500)}
+else if(x&&(force||x.length>=Math.max(...A.map(a=>a.length)))){const row=$('#r'+k);row.classList.remove('shake');void row.offsetWidth;row.classList.add('shake');el.value='';$('#msg').textContent='Yanlış yazdın. Tekrar dinle ve yeniden dene.'}}
+function next(){if(i>=S.length){setTimeout(startEmo,700);return}const s=S[i++];
+if(s.c){say(s.c,next)}else{fi=s.f;const row=$('#r'+fi),el=$('#i'+fi);row.classList.add('cur');el.disabled=false;$('#prog').textContent=`Form ${fi+1}/${F.length}`;say(F[fi].say,()=>el.focus())}}
+$('#go').onclick=()=>{$('#intro').hidden=true;$('#scw').hidden=false;$('#nb').hidden=false;buildRows();setV(55);$('#prog').textContent='Hasta geliyor…';
+const p=$('#pt');void p.getBoundingClientRect();p.classList.add('in');setMood(70);setTimeout(next,2700)};
+$('#rep').onclick=()=>{if(cur)say(cur.t,cur.done)};$('#rep2').onclick=()=>{if(cur)say(cur.t,null)};
+$('#snd').onclick=e=>{speakOn=!speakOn;e.target.textContent='Ses: '+(speakOn?'açık':'kapalı');if(!speakOn&&window.speechSynthesis)speechSynthesis.cancel()};
+function startEmo(){$('#nb').hidden=true;$('#emo').hidden=false;$('#prog').hidden=true;$('#bw').hidden=false;$('header h1').style.display='none';setV(55);round()}
+function round(){const q=R[r];$('#rn').textContent=`Seçim ${r+1} / ${R.length}`;$('#fb').hidden=true;$('#nx').innerHTML='';$('#opts').innerHTML='';
+say(q.p,()=>{const o=[{t:q.g,ok:1},{t:q.b,ok:0}];if(Math.random()<.5)o.reverse();
+$('#opts').innerHTML=o.map((x,k)=>`<button class="opt" data-ok="${x.ok}" type="button">${x.t}</button>`).join('');
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(b))})}
+function pick(b){const q=R[r],ok=b.dataset.ok==='1';document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.ok==='1')x.classList.add('good');else if(x===b)x.classList.add('badc')});
+if(!ok)b.classList.add('badc');setV(v+(ok?12:-20));
+$('#fb').hidden=false;$('#fb').innerHTML=`<b>${ok?'Doğru seçim (+12)':'Hastayı rahatlatmadı (−20)'}</b><br>${ok?q.fg:q.fb}`;
+say(ok?'Teşekkür ederim, içim biraz rahatladı.':'Ah… bu hiç iyi gelmedi bana.',null);
+$('#nx').innerHTML=`<button id="nbtn" type="button">${r<R.length-1?'Sonraki':'Sonucu gör'}</button>`;$('#nbtn').onclick=()=>{r++;if(r<R.length)round();else finish()}}
+function finish(){$('#emo').hidden=true;$('#res').hidden=false;const t=v>=70?['Harika bir hemşire iletişimi','Hasta sakin ve güvende hissediyor, ameliyata hazır.']:v>=40?['İyi, ama geliştirilebilir','Hasta biraz rahatladı. Duyguyu kabul etmeye ve açıklayıcı olmaya biraz daha odaklan.']:['Hasta hâlâ çok kaygılı','Cümlelerin hastayı yalnız bıraktı. Önce duyguyu kabul et, sonra bilgi ver ve yanında olduğunu hissettir.'];
+say(v>=40?'Teşekkürler, kendimi çok daha iyi hissediyorum.':'Hâlâ çok korkuyorum…',null);
+$('#res').innerHTML=`<div class="k">Sonuç</div><h2>${t[0]}</h2><p>Ruh hali puanı: <b>${v}/100</b></p><p>${t[1]}</p><p style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" onclick="startIntra()">Devam: Intraoperatif dönem</button><button class="alt" type="button" onclick="location.reload()">Yeniden oyna</button></p>`}
+</script>
+<style>
+#io{display:flex;flex-direction:column;gap:12px}
+.gm{display:none;flex-direction:column;gap:10px}
+.gm.on{display:flex}
+.gt h2{margin:0;font-size:1.15rem}
+.hint{margin:0;color:var(--mut);font-size:.95rem}
+.cv{width:100%;max-width:360px;margin:0 auto;display:block;border-radius:14px;touch-action:none;background:#dcecf0;border:1px solid var(--rule);user-select:none;-webkit-user-select:none}
+.pb{height:12px;max-width:360px;width:100%;margin:0 auto;background:#dbe6e5;border-radius:99px;overflow:hidden}
+.pb i{display:block;height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .3s}
+.gh{transition:transform .7s ease}
+.dp{cursor:pointer;touch-action:manipulation}
+.dp circle:first-child{animation:pl 1.1s infinite;transform-box:fill-box;transform-origin:center}
+.dp.ok circle:first-child{animation:none}
+@keyframes pl{50%{transform:scale(1.28)}}
+#stg{position:relative;height:300px;max-width:360px;width:100%;margin:0 auto;overflow:hidden;background:#eaf3f4;border:1px solid var(--rule);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:3.6rem;font-weight:800;color:var(--teal);text-align:center;line-height:1.1}
+#stg small{display:block;font-size:1rem;font-weight:600;color:var(--mut)}
+.fi{position:absolute;top:-52px;width:44px;height:44px;animation:fall 2s linear forwards}
+@keyframes fall{from{transform:translateY(0) rotate(var(--r))}to{transform:translateY(370px) rotate(calc(var(--r) + 160deg))}}
+.tr{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.tr span{flex:1;font-weight:700}
+.tr input{width:4.2em;font:inherit;font-weight:800;text-align:center;padding:8px;border:2px solid var(--rule);border-radius:10px}
+.ti{width:40px;height:40px;flex:none}
+.tr b{min-width:5.5em;font-size:.9rem}
+</style>
+<script>
+const GT=['El yıkama','Önlük bağlama','Malzeme sayımı'];
+function show(n){document.querySelectorAll('.gm').forEach((g,k)=>g.classList.toggle('on',k===n));$('#prog').textContent=`${n+1}/3 · ${GT[n]}`;window.scrollTo(0,0)}
+function buildIO(){$('#io').innerHTML=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="sp" viewBox="0 0 48 48"><rect x="6" y="10" width="36" height="28" rx="7" fill="#f472a8" stroke="#c2487d" stroke-width="2"/><circle cx="16" cy="20" r="3" fill="#c2487d" opacity=".5"/><circle cx="29" cy="18" r="2.5" fill="#c2487d" opacity=".5"/><circle cx="23" cy="29" r="3" fill="#c2487d" opacity=".5"/><circle cx="35" cy="29" r="2.5" fill="#c2487d" opacity=".5"/></symbol>
+<symbol id="mks" viewBox="0 0 48 48"><g stroke-linejoin="round" stroke-linecap="round"><path d="M22 23L10 7C12 5 15 6 17 10L26 21Z" fill="#fde047" stroke="#a16207" stroke-width="1.6"/><path d="M26 23L38 7C36 5 33 6 31 10L22 21Z" fill="#facc15" stroke="#a16207" stroke-width="1.6"/><path d="M22 23L17 32M26 23L31 32" stroke="#eab308" stroke-width="3.6"/><path d="M22 23L17 32M26 23L31 32" stroke="#a16207" stroke-width="1.2"/><circle cx="14.5" cy="37.5" r="5.5" fill="none" stroke="#a16207" stroke-width="5.2"/><circle cx="14.5" cy="37.5" r="5.5" fill="none" stroke="#facc15" stroke-width="3"/><circle cx="33.5" cy="37.5" r="5.5" fill="none" stroke="#a16207" stroke-width="5.2"/><circle cx="33.5" cy="37.5" r="5.5" fill="none" stroke="#facc15" stroke-width="3"/><circle cx="24" cy="22" r="2.3" fill="#78350f" stroke="#fef08a" stroke-width=".9"/></g></symbol>
+<symbol id="nf" viewBox="0 0 48 48"><g transform="rotate(-38 24 24)" stroke-linejoin="round"><path d="M4 21.5C4 20 5.5 19 8 19H27L30 21.5V26.5L27 28H8C5.5 28 4 27 4 25.5Z" fill="#22c55e" stroke="#15803d" stroke-width="1.6"/><path d="M9 21.5H20M9 25.5H20M23 20.5V26.5" stroke="#86efac" stroke-width="1.4" stroke-linecap="round"/><path d="M30 21.8L44.5 20.5C45.5 23.5 41.5 27.2 35 27.2L30 26.2Z" fill="#e6f7ed" stroke="#15803d" stroke-width="1.5"/><path d="M32 23.2L42.5 22.3" stroke="#ffffff" stroke-width="1" stroke-linecap="round"/></g></symbol>
+</defs></svg>
+<div class="panel gm" id="g1"><div class="gt"><h2>El yıkama</h2></div><p class="hint" id="t1"></p><canvas id="c1" class="cv" width="720" height="840"></canvas><div class="pb"><i id="p1"></i></div></div>
+<div class="panel gm" id="g2"><div class="gt"><h2>Önlük bağlama</h2></div><p class="hint">Cerrahın arkasındaki kırmızı noktalara dokun ve önlüğün bağlarını bağla.</p><svg id="s2" class="cv" viewBox="0 0 300 330"></svg><div class="pb"><i id="p2"></i></div><p class="hint" id="n2" style="text-align:center;font-weight:700">0/5 bağlandı</p></div>
+<div class="panel gm" id="g3"></div>`}
+function startIntra(){try{speechSynthesis.cancel()}catch(e){}$('#res').hidden=true;$('#bw').hidden=true;$('#scw').hidden=true;const h=$('header h1');h.style.display='';h.textContent='İntraoperatif dönem';$('#prog').hidden=false;$('#io').hidden=false;buildIO();g1start()}
+
+function g1start(){show(0);
+const cv=$('#c1'),x=cv.getContext('2d'),W=360,H=420,EX=180,EY=385,L=190;x.setTransform(2,0,0,2,0,0);
+const fc=document.createElement('canvas');fc.width=720;fc.height=840;const fx=fc.getContext('2d');fx.scale(2,2);
+let st='drag',ang=.8,drag=false,rs=0,live=true,got=0;const T=$('#t1'),P=$('#p1');
+T.textContent='Kolu dirseğinden çevir ve elini kesikli çizginin üstüne getir. Eller dirsekten yukarıda tutulur.';
+const inS=(px,py)=>(Math.abs(px-EX)<=27&&py>=EY-L&&py<=EY)||(((px-EX)/34)**2+((py-(EY-L))/44)**2<=1);
+const cells=[];for(let gx=140;gx<226;gx+=10)for(let gy=148;gy<392;gy+=10)if(inS(gx+5,gy+5))cells.push({x:gx+5,y:gy+5,d:0});
+function shape(c){c.beginPath();c.rect(EX-27,EY-L,54,L);c.ellipse(EX,EY-L,34,44,0,0,7)}
+function guide(c){c.beginPath();c.moveTo(EX-27,EY-L+27);c.lineTo(EX-27,EY);c.lineTo(EX+27,EY);c.lineTo(EX+27,EY-L+27);c.stroke();c.beginPath();c.ellipse(EX,EY-L,34,44,0,0,7);c.stroke()}
+function draw(t){x.clearRect(0,0,W,H);x.fillStyle='#dcecf0';x.fillRect(0,0,W,H);x.fillStyle='#b7c9cf';x.fillRect(0,0,W,28);x.fillStyle='#8fa6ae';x.fillRect(EX-18,22,36,12);
+x.save();x.translate(EX,EY);x.rotate(ang);x.fillStyle='#f2c6a0';x.strokeStyle='#c9946a';x.lineWidth=2;
+x.beginPath();x.roundRect(-27,-L,54,L,10);x.fill();x.stroke();
+x.beginPath();x.ellipse(0,-L,34,44,0,0,7);x.fill();x.stroke();
+x.beginPath();x.ellipse(-34,-L+16,10,24,.5,0,7);x.fill();x.stroke();
+[-18,-6,6,18].forEach(k=>{x.beginPath();x.moveTo(k,-L-14);x.lineTo(k,-L-40);x.stroke()});x.restore();
+if(st!=='drag'){x.save();shape(x);x.clip();x.globalAlpha=st==='rinse'?Math.max(0,1-(t-rs)/1600):1;x.drawImage(fc,0,0,W,H);x.restore()}
+x.fillStyle='#3f8f94';x.beginPath();x.roundRect(EX-48,EY,96,H-EY+10,[18,18,0,0]);x.fill();
+if(st!=='rinse'){x.save();x.setLineDash([9,7]);x.lineDashOffset=-t/40;x.strokeStyle='#1f7a80';x.lineWidth=2.5;guide(x);x.restore();x.fillStyle='#16595e';x.font='700 14px Nunito,sans-serif';x.textAlign='center';x.fillText(st==='drag'?'Elini buraya getir':'Dirseğe kadar köpürt',EX,EY-L-58)}
+else{x.strokeStyle='rgba(80,160,230,.6)';x.lineWidth=3;for(let k=0;k<30;k++){const sx=EX-40+(k*37)%80,sy=((t-rs)*.5+k*53)%H;x.beginPath();x.moveTo(sx,sy);x.lineTo(sx,sy+24);x.stroke()}}}
+function loop(t){if(!live)return;draw(t);if(st==='rinse'&&t-rs>2400){live=false;g2start();return}requestAnimationFrame(loop)}
+const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
+const hand=()=>[EX+L*Math.sin(ang),EY-L*Math.cos(ang)];
+function brush(p,q){for(let k=0;k<7;k++){const a=p+(Math.random()-.5)*28,b=q+(Math.random()-.5)*28,r=5+Math.random()*7;fx.beginPath();fx.arc(a,b,r,0,7);fx.fillStyle='rgba(255,255,255,.96)';fx.fill();fx.strokeStyle='rgba(150,195,225,.8)';fx.lineWidth=1;fx.stroke()}
+cells.forEach(c=>{if(!c.d&&Math.hypot(c.x-p,c.y-q)<22){c.d=1;got++}});P.style.width=Math.round(got/cells.length*100)+'%';
+if(got/cells.length>=.93&&st==='foam'){st='rinse';drag=false;rs=performance.now();T.textContent='Durulanıyor… parmak uçlarından dirseğe doğru.'}}
+cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const[p,q]=pt(e);if(st==='drag'){const[hx,hy]=hand();if(Math.hypot(p-hx,q-hy)<80)drag=true}else if(st==='foam'){drag=true;brush(p,q)}};
+cv.onpointermove=e=>{if(!drag)return;const[p,q]=pt(e);if(st==='drag'){ang=Math.max(-.3,Math.min(1.4,Math.atan2(p-EX,EY-q)));if(Math.abs(ang)<.09){ang=0;st='foam';T.textContent='Şimdi parmağınla sürükle: eli ve kolu dirseğe kadar köpürt.'}}else if(st==='foam')brush(p,q)};
+cv.onpointerup=cv.onpointercancel=()=>{drag=false};
+requestAnimationFrame(loop)}
+</script>
+<script>
+let n2=0;const DY=[92,128,164,200,236],NS='http://www.w3.org/2000/svg';
+function g2start(){show(1);n2=0;$('#p2').style.width='0';$('#n2').textContent='0/5 bağlandı';const s=$('#s2');
+const half=(d,sx)=>`<path d="${d}" fill="#eaf5f4" stroke="#9cc3c0" stroke-width="2"/><rect x="${sx}" y="104" width="34" height="150" rx="16" fill="#eaf5f4" stroke="#9cc3c0" stroke-width="2"/>`;
+s.innerHTML=`<rect width="300" height="330" fill="#dcecf0"/>
+<path d="M62 130Q62 90 112 84H188Q238 90 238 130L244 330H56Z" fill="#3f8f94"/>
+<rect x="138" y="64" width="24" height="26" rx="6" fill="#e9b88f"/>
+<circle cx="123" cy="46" r="6" fill="#e9b88f"/><circle cx="177" cy="46" r="6" fill="#e9b88f"/>
+<circle cx="150" cy="44" r="27" fill="#4f93cf"/><path d="M127 52Q150 70 173 52" fill="none" stroke="#fff" stroke-width="2.5"/>
+<g id="gl" class="gh" style="transform:translateX(-34px)">${half('M84 104Q84 86 112 84H150V312H64V140Q64 110 84 104Z',46)}</g>
+<g id="gr" class="gh" style="transform:translateX(34px)">${half('M216 104Q216 86 188 84H150V312H236V140Q236 110 216 104Z',220)}</g>
+<g id="ties"></g><g id="dots"></g>`;
+DY.forEach((y,k)=>{const g=document.createElementNS(NS,'g');g.setAttribute('class','dp');
+g.innerHTML=`<circle cx="150" cy="${y}" r="11" fill="#e53935" stroke="#fff" stroke-width="2.5"/><circle cx="150" cy="${y}" r="24" fill="transparent"/>`;
+g.onpointerdown=e=>{e.preventDefault();if(g.classList.contains('ok'))return;g.classList.add('ok');g.firstChild.setAttribute('fill','#2e9e5b');
+$('#ties').insertAdjacentHTML('beforeend',`<path d="M150 ${y}Q132 ${y-10} 130 ${y}Q132 ${y+10} 150 ${y}M150 ${y}Q168 ${y-10} 170 ${y}Q168 ${y+10} 150 ${y}" fill="#fff" stroke="#6b8f8c" stroke-width="2"/>`);
+n2++;$('#p2').style.width=n2*20+'%';const gap=34*(1-n2/5);$('#gl').style.transform=`translateX(${-gap}px)`;$('#gr').style.transform=`translateX(${gap}px)`;
+$('#n2').textContent=n2<5?`${n2}/5 bağlandı`:'Önlük giyildi! Şimdi malzeme sayımına geçiliyor…';if(n2===5)setTimeout(g3start,2000)};
+$('#dots').appendChild(g)})}
+
+let cnt=[0,0,0];const NM=['Pembe spanç','Sarı makas','Yeşil neşter'],SY=['sp','mks','nf'];
+function g3start(){show(2);const g=$('#g3');
+g.innerHTML=`<div class="gt"><h2>Malzeme sayımı</h2></div><p class="hint">Dikkatlice say! Spanç, makas ve neşter bir anda yukarıdan düşecek ve kadrajdan çıkacak. Her malzemeden 3-4 adet var.</p><div id="stg"><small>Hazır olunca başla</small></div><p style="margin:0;text-align:center"><button id="rdy" type="button">Hazırım</button></p><div id="tbl"></div>`;
+$('#rdy').onclick=()=>{$('#rdy').disabled=true;let c=3;const s=$('#stg');s.textContent=c;const iv=setInterval(()=>{c--;if(c>0)s.textContent=c;else{clearInterval(iv);s.textContent='';drop()}},800)}}
+function drop(){const s=$('#stg'),w=s.clientWidth,list=[];cnt=cnt.map((_,k)=>{const n=3+Math.floor(Math.random()*2);for(let j=0;j<n;j++)list.push(k);return n});
+for(let a=list.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[list[a],list[b]]=[list[b],list[a]]}
+const cw=w/6;list.forEach((k,idx)=>{const left=(idx%6)*cw+(cw-44)/2+(Math.random()*8-4);
+s.insertAdjacentHTML('beforeend',`<svg class="fi" viewBox="0 0 48 48" style="left:${left}px;--r:${Math.round(Math.random()*60-30)}deg;animation-delay:${(idx*.07).toFixed(2)}s"><use href="#${SY[k]}"/></svg>`)});
+setTimeout(table,(list.length*.07+2.3)*1000)}
+function table(){$('#stg').innerHTML='<small>Malzemeler kadrajdan çıktı</small>';$('#rdy').hidden=true;
+$('#tbl').innerHTML=`<p class="hint" style="margin:6px 0">Her malzemeden kaç tane gördün? Sayıyı yaz.</p>`+NM.map((n,k)=>`<div class="tr"><svg class="ti" viewBox="0 0 48 48"><use href="#${SY[k]}"/></svg><span><label for="q${k}">${n}</label></span><input id="q${k}" type="number" inputmode="numeric" min="0" max="9"><b id="a${k}"></b></div>`).join('')+`<p style="margin:12px 0 0"><button id="chk" type="button">Kontrol et</button></p><div id="rs3"></div>`;
+$('#chk').onclick=()=>{let ok=0;NM.forEach((n,k)=>{const el=$('#q'+k),v=el.value.trim()===''?-1:+el.value,a=$('#a'+k);el.disabled=true;if(v===cnt[k]){ok++;a.style.color='var(--ok)';a.textContent='✓ Doğru'}else{a.style.color='var(--bad)';a.textContent='✗ Doğrusu '+cnt[k]}});
+$('#chk').disabled=true;
+$('#rs3').innerHTML=`<div id="fb" style="margin-top:12px"><b>${ok}/3 doğru.</b> ${ok===3?'Dikkatin çok iyi!':'Bir dahaki sayımda daha yavaş ve sistemli say.'}<br>Gerçekte sayım ekip olarak, sesli ve birlikte yapılır; eksik malzeme kalmaması için ameliyat öncesinde ve sonunda tekrarlanır.</div><p style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" onclick="g3start()">Yeni sayımla tekrar dene</button><button class="alt" type="button" onclick="location.reload()">Baştan oyna</button></p>`}}
+</script>
+
+</body></html>
